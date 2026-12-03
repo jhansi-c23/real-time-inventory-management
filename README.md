@@ -1,99 +1,51 @@
-
 # Real-Time Inventory Management System
 
-A Salesforce-based inventory management application that integrates an external ERP REST API to synchronize inventory records, monitor stock levels, analyze warehouse performance, and identify low-stock products.
+A Salesforce-based inventory management solution integrated with a Python FastAPI ERP service to synchronize inventory data and monitor stock levels across multiple warehouses.
 
 ## Project Overview
 
-The application connects Salesforce with an external Mock ERP API and provides an interactive inventory dashboard using Lightning Web Components.
+This project connects an external ERP inventory API with Salesforce using REST API integration. It provides an interactive Lightning Web Component dashboard to monitor inventory, product availability, warehouse performance and low-stock alerts.
 
-It helps inventory managers monitor product availability, reserved stock, warehouse performance, and synchronization status.
+## Technologies Used
 
-## Features
-
-- External ERP REST API integration.
-- Salesforce Apex callouts using Named Credentials.
-- Asynchronous inventory synchronization using Queueable Apex.
-- Automatic retry functionality for synchronization failures.
-- Real-time inventory dashboard.
-- Dynamic KPI cards.
-- Product-wise inventory analytics.
-- Warehouse-wise inventory analytics.
-- Warehouse filtering.
-- Inventory search by ID, product, or warehouse.
-- Low-stock alerts.
-- CSV inventory export.
-- Synchronization logs and error tracking.
-
-## Technology Stack
-
-### Salesforce
+- Salesforce CRM
 - Apex
-- Queueable Apex
 - Lightning Web Components (LWC)
-- Named Credentials
-- External Credentials
-- Salesforce Custom Objects
-- SOQL
-
-### Backend and Integration
 - Python
 - FastAPI
 - REST API
-- Uvicorn
-- ngrok (development tunnel)
+- Salesforce Named Credentials
+- Queueable Apex
+- Git and GitHub
 
-### Development Tools
-- Visual Studio Code
-- Salesforce CLI
-- Git
-- GitHub
-- Salesforce Developer Org
+## Architecture
 
-## Project Structure
+ERP System → FastAPI → ngrok HTTPS → Salesforce Named Credential → Apex Integration → Salesforce Objects → LWC Dashboard
 
-```text
-RealTimeInventoryManagement/
-│
-├── config/
-│
-├── force-app/
-│   └── main/
-│       └── default/
-│           ├── classes/
-│           │   └── InventoryController.cls
-│           │
-│           └── lwc/
-│               └── inventoryDashboard/
-│                   ├── inventoryDashboard.html
-│                   ├── inventoryDashboard.js
-│                   ├── inventoryDashboard.css
-│                   ├── inventoryDashboard.js-meta.xml
-│                   └── __tests__/
-│
-├── scripts/
-│   ├── apex/
-│   └── soql/
-│
-├── .gitignore
-├── package.json
-├── sfdx-project.json
-└── README.md
-```
+## Features
 
-## System Architecture
+- Real-time ERP inventory synchronization
+- Interactive inventory dashboard
+- Product-wise stock analysis
+- Warehouse-wise inventory analysis
+- Low-stock alerts
+- Inventory search and warehouse filtering
+- CSV inventory export
+- Synchronization logs
+- Asynchronous processing using Queueable Apex
+- Retry handling in synchronization workflow
 
-1. The external ERP API provides inventory information through a REST endpoint.
-2. Salesforce Apex connects to the ERP API using a Named Credential.
-3. Queueable Apex processes synchronization asynchronously.
-4. Inventory records are stored in Salesforce.
-5. Lightning Web Components retrieve inventory information.
-6. The dashboard calculates inventory metrics and visualizes stock performance.
-7. Users can search, filter, and export inventory data.
+## Dashboard Screenshots
 
-## Dashboard Analytics
+### Inventory Analytics Dashboard
 
-The sample inventory dataset contains:
+![Inventory Dashboard](screenshots/inventory-dashboard.png)
+
+### ERP API Documentation
+
+![ERP API Documentation](screenshots/erp-api.png)
+
+## Inventory Data
 
 | Product | Warehouse | Available | Reserved |
 |---|---|---:|---:|
@@ -102,58 +54,54 @@ The sample inventory dataset contains:
 | Keyboard | Bengaluru | 70 | 10 |
 | Monitor | Chennai | 30 | 5 |
 
-### Dashboard Summary
+## Salesforce Data Model
 
-- Total inventory records: 4
-- Total available stock: 250
-- Total reserved stock: 40
-- Low-stock items: 1
+- `Inventory__c` – Inventory records and quantities
+- `Warehouse__c` – Warehouse information
+- `Sync_Log__c` – ERP synchronization history
+- `Product2` – Product information
 
-## Setup Instructions
+## Backend Setup
 
-### Prerequisites
+Navigate to the `erp-mock-api` directory.
 
-- Salesforce Developer Org
-- Salesforce CLI
-- Visual Studio Code
-- Salesforce Extension Pack
-- Python and FastAPI for the separate Mock ERP service
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m uvicorn main:app --reload
+```
 
-### Salesforce Setup
+## API Endpoints
 
-1. Clone the GitHub repository.
-2. Open the project in VS Code.
-3. Authenticate your Salesforce Developer Org.
-4. Configure the Mock ERP API Named Credential.
-5. Configure the required External Credential and permissions.
-6. Deploy the available Salesforce metadata.
-7. Activate the Inventory Dashboard Lightning Home Page.
+| Endpoint | Description |
+|---|---|
+| `/` | Backend health check |
+| `/api/inventory` | Retrieve ERP inventory records |
+| `/docs` | Interactive Swagger documentation |
 
-### ERP API Setup
+## Salesforce Configuration
 
-1. Start the Mock ERP FastAPI service separately.
-2. Run the FastAPI application using Uvicorn.
-3. Start the ngrok tunnel.
-4. Verify the `/api/inventory` endpoint.
-5. Configure the current API base URL in Salesforce Named Credentials.
+1. Configure the `Mock_ERP_API` Named Credential.
+2. Set its endpoint to the active HTTPS ngrok URL.
+3. Ensure the FastAPI backend and ngrok tunnel are running.
+4. Trigger ERP synchronization from the Salesforce dashboard.
+5. Verify inventory records and synchronization logs.
 
-Note: The ngrok URL can change between sessions. Update the Named Credential when the tunnel URL changes.
+## Testing
 
-## Security
+Apex test class: `InventorySyncTest`
 
-- Salesforce authentication folders are excluded through `.gitignore`.
-- API credentials and access tokens should never be committed.
-- Environment variables and private keys must remain outside the repository.
-- Use secure credentials for external API authentication.
+Verified test scenarios:
+- Successful ERP synchronization
+- Failed ERP synchronization
 
-## Future Enhancements
+Latest verified result: 2 tests passed.
 
-- Email notifications for low-stock products.
-- Advanced inventory forecasting.
-- Historical warehouse performance analysis.
-- Role-based inventory access.
-- Production ERP deployment.
+## Project Repository
 
-## Project Outcome
+[GitHub Repository](https://github.com/jhansi-c23/real-time-inventory-management)
 
-Developed an integrated Salesforce inventory management application connecting an external ERP REST API with Salesforce. The solution provides automated synchronization, inventory analytics, warehouse filtering, low-stock monitoring, and CSV reporting through a custom Lightning Web Components dashboard.
+## Author
+
+Developed as a Salesforce and Python ERP integration project.
