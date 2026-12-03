@@ -39,11 +39,13 @@ ERP System → FastAPI → ngrok HTTPS → Salesforce Named Credential → Apex 
 
 ### Inventory Analytics Dashboard
 
-![Inventory Dashboard](screenshots/inventory-dashboard.png)
+<img width="1208" height="2799" alt="inventory-dashboard" src="https://github.com/user-attachments/assets/949bb616-3796-4582-ab3b-12a989484a4d" />
+
 
 ### ERP API Documentation
 
-![ERP API Documentation](screenshots/erp-api.png)
+<img width="1917" height="911" alt="erp api" src="https://github.com/user-attachments/assets/e78a58d8-466a-4992-8063-2a59e380e9be" />
+
 
 ## Inventory Data
 
