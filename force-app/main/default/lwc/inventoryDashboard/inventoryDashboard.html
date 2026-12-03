@@ -1,0 +1,374 @@
+
+<template>
+    <div class="dashboard">
+
+        <!-- HEADER -->
+        <div class="dashboard-header">
+
+            <div>
+                <p class="eyebrow">WAREHOUSE OPERATIONS</p>
+                <h1>Inventory Analytics Dashboard</h1>
+                <p class="subtitle">
+                    Monitor stock, warehouse performance and ERP synchronization.
+                </p>
+            </div>
+
+            <div class="header-actions">
+
+                <lightning-button
+                    label="Refresh"
+                    icon-name="utility:refresh"
+                    onclick={handleRefresh}>
+                </lightning-button>
+
+                <lightning-button
+                    label="Sync with ERP"
+                    icon-name="utility:sync"
+                    variant="brand"
+                    onclick={handleSync}
+                    disabled={isSyncing}>
+                </lightning-button>
+
+            </div>
+        </div>
+
+        <!-- INVENTORY SEARCH AND FILTER -->
+        <section class="panel filter-panel">
+
+            <div class="filter-heading">
+                <h2>Inventory Search & Filter</h2>
+                <p>Search by Inventory ID, Product or Warehouse.</p>
+            </div>
+
+            <div class="slds-grid slds-wrap slds-gutters">
+
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+
+                    <lightning-combobox
+                        name="warehouseFilter"
+                        label="Select Warehouse"
+                        value={selectedWarehouse}
+                        options={warehouseOptions}
+                        onchange={handleWarehouseChange}>
+                    </lightning-combobox>
+
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+
+                    <lightning-input
+                        name="inventorySearch"
+                        type="search"
+                        label="Search Inventory"
+                        placeholder="Search ID, product or warehouse..."
+                        value={searchTerm}
+                        onchange={handleSearchChange}>
+                    </lightning-input>
+
+                </div>
+
+            </div>
+
+            <div class="slds-m-top_small">
+                <lightning-button
+                    label="Clear Search"
+                    icon-name="utility:clear"
+                    variant="neutral"
+                    onclick={handleClearSearch}>
+                </lightning-button>
+            </div>
+
+        </section>
+
+        <!-- CSV EXPORT -->
+        <section class="panel export-panel">
+
+            <div class="export-copy">
+                <h2>Export Inventory Data</h2>
+                <p>Download records matching your search and warehouse filter.</p>
+            </div>
+
+            <template if:true={hasRecords}>
+
+                <template if:true={downloadUrl}>
+
+                    <a
+                        class="slds-button slds-button_brand"
+                        href={downloadUrl}
+                        download={downloadFileName}>
+                        Download CSV
+                    </a>
+
+                </template>
+
+                <template if:false={downloadUrl}>
+
+                    <lightning-button
+                        label="Prepare CSV"
+                        icon-name="utility:download"
+                        variant="brand"
+                        onclick={handlePrepareExport}>
+                    </lightning-button>
+
+                </template>
+
+            </template>
+
+            <template if:false={hasRecords}>
+                <p class="empty-message">
+                    No inventory records available for export.
+                </p>
+            </template>
+
+        </section>
+
+        <!-- KPI CARDS -->
+        <div class="metric-grid">
+
+            <div class="metric-card blue">
+                <span class="metric-label">INVENTORY ITEMS</span>
+                <strong class="metric-value">
+                    {totalInventoryRecords}
+                </strong>
+                <span class="metric-description">ERP records</span>
+            </div>
+
+            <div class="metric-card green">
+                <span class="metric-label">AVAILABLE STOCK</span>
+                <strong class="metric-value">
+                    {totalAvailableQuantity}
+                </strong>
+                <span class="metric-description">Units available</span>
+            </div>
+
+            <div class="metric-card purple">
+                <span class="metric-label">RESERVED STOCK</span>
+                <strong class="metric-value">
+                    {totalReservedQuantity}
+                </strong>
+                <span class="metric-description">Units reserved</span>
+            </div>
+
+            <div class="metric-card orange">
+                <span class="metric-label">LOW STOCK ITEMS</span>
+                <strong class="metric-value">
+                    {lowStockCount}
+                </strong>
+                <span class="metric-description">Need attention</span>
+            </div>
+
+        </div>
+
+        <!-- LOW STOCK ALERT -->
+        <template if:true={hasLowStock}>
+
+            <div class="alert-banner">
+                <span class="alert-icon">!</span>
+                <div>
+                    <strong>Low Stock Alert</strong>
+                    <p>{lowStockCount} product(s) need replenishment.</p>
+                </div>
+            </div>
+
+        </template>
+
+        <!-- ANALYTICS -->
+        <div class="analytics-grid">
+
+            <!-- STOCK HEALTH DONUT -->
+            <section class="panel">
+
+                <div class="panel-heading">
+                    <h2>Stock Health</h2>
+                    <p>Inventory status distribution</p>
+                </div>
+
+                <template if:true={hasRecords}>
+
+                    <div class="donut-layout">
+
+                        <div class="donut-wrap">
+
+                            <svg
+                                class="donut-svg"
+                                viewBox="0 0 120 120"
+                                role="img"
+                                aria-label="Stock health chart">
+
+                                <circle
+                                    class="donut-track"
+                                    cx="60"
+                                    cy="60"
+                                    r="48">
+                                </circle>
+
+                                <circle
+                                    class="donut-progress"
+                                    cx="60"
+                                    cy="60"
+                                    r="48"
+                                    stroke-dasharray="301.59"
+                                    stroke-dashoffset={stockDashOffset}>
+                                </circle>
+
+                            </svg>
+
+                            <div class="donut-center">
+                                <strong>{inStockPercentage}%</strong>
+                                <span>In Stock</span>
+                            </div>
+
+                        </div>
+
+                        <div class="legend">
+
+                            <div class="legend-item">
+                                <span class="legend-dot green-dot"></span>
+                                <span>In Stock</span>
+                                <strong>{inStockCount}</strong>
+                            </div>
+
+                            <div class="legend-item">
+                                <span class="legend-dot orange-dot"></span>
+                                <span>Low Stock</span>
+                                <strong>{lowStockCount}</strong>
+                            </div>
+
+                            <p class="legend-note">
+                                Low stock threshold: 40 units.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </template>
+
+            </section>
+
+            <!-- PRODUCT CHART -->
+            <section class="panel">
+
+                <div class="panel-heading">
+                    <h2>Available Stock by Product</h2>
+                    <p>Product-wise stock comparison</p>
+                </div>
+
+                <template if:true={hasRecords}>
+
+                    <div class="bar-chart">
+
+                        <template for:each={productBars} for:item="item">
+
+                            <div class="bar-item" key={item.id}>
+
+                                <div class="bar-label">
+                                    <span>{item.productName}</span>
+                                    <strong>{item.quantity} units</strong>
+                                </div>
+
+                                <lightning-progress-bar
+                                    value={item.barValue}
+                                    size="large">
+                                </lightning-progress-bar>
+
+                                <p class="bar-percentage">
+                                    {item.percentage}% of maximum stock
+                                </p>
+
+                            </div>
+
+                        </template>
+
+                    </div>
+
+                </template>
+
+            </section>
+
+        </div>
+
+        <!-- WAREHOUSE CHART -->
+        <section class="panel warehouse-panel">
+
+            <div class="panel-heading">
+                <h2>Warehouse-wise Inventory Analysis</h2>
+                <p>Available stock comparison across warehouses</p>
+            </div>
+
+            <div class="bar-chart">
+
+                <template for:each={warehouseBars} for:item="item">
+
+                    <div class="bar-item" key={item.id}>
+
+                        <div class="bar-label">
+                            <span>{item.warehouseName}</span>
+                            <strong>{item.quantity} units</strong>
+                        </div>
+
+                        <lightning-progress-bar
+                            value={item.barValue}
+                            size="large">
+                        </lightning-progress-bar>
+
+                        <p class="bar-percentage">
+                            {item.percentage}% of maximum warehouse stock
+                            | {item.recordCount} record(s)
+                        </p>
+
+                    </div>
+
+                </template>
+
+            </div>
+
+        </section>
+
+        <!-- INVENTORY TABLE -->
+        <section class="panel inventory-panel">
+
+            <div class="panel-heading">
+
+                <div>
+                    <h2>Inventory Details</h2>
+                    <p>Live inventory data synchronized from ERP</p>
+                </div>
+
+                <span class="record-count">
+                    {totalInventoryRecords} Records
+                </span>
+
+            </div>
+
+            <template if:true={hasRecords}>
+
+                <lightning-datatable
+                    key-field="Id"
+                    data={filteredInventoryRecords}
+                    columns={columns}
+                    hide-checkbox-column>
+                </lightning-datatable>
+
+            </template>
+
+            <template if:false={hasRecords}>
+
+                <template if:true={hasError}>
+                    <p class="error-message">
+                        {errorMessage}
+                    </p>
+                </template>
+
+                <template if:false={hasError}>
+                    <p class="empty-message">
+                        No inventory records match your search.
+                    </p>
+                </template>
+
+            </template>
+
+        </section>
+
+    </div>
+</template>
