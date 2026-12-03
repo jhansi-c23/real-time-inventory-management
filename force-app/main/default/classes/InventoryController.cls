@@ -1,4 +1,3 @@
-
 public with sharing class InventoryController {
 
     // Get only inventory records synchronized from the ERP
