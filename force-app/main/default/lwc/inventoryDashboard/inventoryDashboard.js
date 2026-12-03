@@ -60,26 +60,38 @@ export default class InventoryDashboard extends LightningElement {
                     record.Available_Quantity__c || 0
                 );
 
+                let inventoryStatus = 'In Stock';
+                let alertClass = '';
+                let statusDotClass = '';
+
+                if (available <= 0) {
+                    inventoryStatus = 'Out of Stock';
+                    alertClass = 'alert-item critical-alert';
+                    statusDotClass = 'status-dot critical-dot';
+                } else if (available <= LOW_STOCK_THRESHOLD) {
+                    inventoryStatus = 'Low Stock';
+                    alertClass = 'alert-item low-alert';
+                    statusDotClass = 'status-dot warning-dot';
+                }
+
                 return {
                     ...record,
                     productName: record.Product__r?.Name || '',
                     warehouseName: record.Warehouse__r?.Name || '',
-                    inventoryStatus:
-                        available <= LOW_STOCK_THRESHOLD
-                            ? 'Low Stock'
-                            : 'In Stock'
+                    inventoryStatus,
+                    alertClass,
+                    statusDotClass,
+                    availableQuantity: available
                 };
             });
 
             this.error = undefined;
-
             this.clearDownloadUrl();
 
         } else if (error) {
 
             this.inventoryRecords = [];
             this.error = error;
-
             this.clearDownloadUrl();
         }
     }
@@ -110,7 +122,6 @@ export default class InventoryDashboard extends LightningElement {
         let records = this.inventoryRecords;
 
         if (this.selectedWarehouse !== 'All') {
-
             records = records.filter(
                 record =>
                     record.warehouseName === this.selectedWarehouse
@@ -137,21 +148,18 @@ export default class InventoryDashboard extends LightningElement {
 
     // Warehouse filter handler
     handleWarehouseChange(event) {
-
         this.selectedWarehouse = event.detail.value;
         this.clearDownloadUrl();
     }
 
     // Search handler
     handleSearchChange(event) {
-
         this.searchTerm = event.target.value || '';
         this.clearDownloadUrl();
     }
 
     // Clear search
     handleClearSearch() {
-
         this.searchTerm = '';
         this.clearDownloadUrl();
     }
@@ -190,7 +198,7 @@ export default class InventoryDashboard extends LightningElement {
         );
     }
 
-    // Low stock calculations
+    // Total items needing attention, including out-of-stock items
     get lowStockCount() {
         return this.filteredInventoryRecords.filter(
             record =>
@@ -199,12 +207,45 @@ export default class InventoryDashboard extends LightningElement {
         ).length;
     }
 
+    // Completely out-of-stock items
+    get criticalStockCount() {
+        return this.filteredInventoryRecords.filter(
+            record =>
+                Number(record.Available_Quantity__c || 0) <= 0
+        ).length;
+    }
+
+    // Low stock items with at least one available unit
+    get lowStockOnlyCount() {
+        return this.filteredInventoryRecords.filter(record => {
+
+            const quantity = Number(
+                record.Available_Quantity__c || 0
+            );
+
+            return quantity > 0 && quantity <= LOW_STOCK_THRESHOLD;
+        }).length;
+    }
+
     get inStockCount() {
         return this.totalInventoryRecords - this.lowStockCount;
     }
 
     get hasLowStock() {
         return this.lowStockCount > 0;
+    }
+
+    // Products displayed in the alert list
+    get stockAlertRecords() {
+
+        return this.filteredInventoryRecords
+            .filter(record =>
+                Number(record.Available_Quantity__c || 0)
+                <= LOW_STOCK_THRESHOLD
+            )
+            .sort((a, b) =>
+                a.availableQuantity - b.availableQuantity
+            );
     }
 
     get inStockPercentage() {

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <brand>
+        <headerColor>#0070D2</headerColor>
+        <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
+    </brand>
+    <description>Real-time inventory tracking and ERP synchronization</description>
+    <formFactors>Small</formFactors>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
+    <label>Real Time Inventory Management</label>
+    <navType>Standard</navType>
+    <tabs>standard-home</tabs>
+    <tabs>Inventory__c</tabs>
+    <tabs>Warehouse__c</tabs>
+    <tabs>Sync_Log__c</tabs>
+    <tabs>standard-report</tabs>
+    <tabs>Real_Time_Inventory_Dashboard</tabs>
+    <uiType>Lightning</uiType>
+    <utilityBar>Real_Time_Inventory_Management_UtilityBar</utilityBar>
+</CustomApplication>
